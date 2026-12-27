@@ -1,3 +1,4 @@
+import { GenreVote } from "./genreVote.js";
 const rooms = new Map();
 
 function generateInviteCode() {
@@ -28,6 +29,7 @@ export function createRoom({
 		hostId,
 		players: [{ id: hostId, name: hostName }],
 		status: "lobby",
+		genreVote: new GenreVote(),
 	};
 
 	rooms.set(inviteCode, room);
@@ -49,7 +51,8 @@ export function leaveRoom(inviteCode, playerId) {
 	if (!room) return null;
 
 	room.players = room.players.filter((p) => p.id !== playerId);
-
+	room.genreVote.retract(playerId);
+	
 	if (room.players.length === 0) {
 		rooms.delete(inviteCode);
 		return null;

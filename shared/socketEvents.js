@@ -6,4 +6,6 @@ export const SOCKET_EVENTS = {
 	ROOM_UPDATE: "room:update",
 	ROOM_ERROR: "room:error",
 	ROOM_LEAVE: "room:leave",
+	VOTE_GENRE: "vote:genre",
+	VOTE_UPDATE: "vote:update",
 };

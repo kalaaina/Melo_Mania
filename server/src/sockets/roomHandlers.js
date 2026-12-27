@@ -46,6 +46,20 @@ export function registerRoomHandlers(io, socket) {
 	});
 	socket.on(SOCKET_EVENTS.ROOM_LEAVE, () => handleLeave(io, socket));
 	socket.on("disconnect", () => handleLeave(io, socket));
+	socket.on(SOCKET_EVENTS.VOTE_GENRE, ({ genres }) => {
+		const room = getRoom(socket.data.inviteCode);
+		if (!room) return;
+
+		try {
+			room.genreVote.cast(socket.id, genres);
+			io.to(room.inviteCode).emit(
+				SOCKET_EVENTS.VOTE_UPDATE,
+				room.genreVote.tally(),
+			);
+		} catch (err) {
+			socket.emit(SOCKET_EVENTS.ROOM_ERROR, { message: err.message });
+		}
+	});
 }
 
 function handleLeave(io, socket) {
