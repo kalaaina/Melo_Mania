@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String             @id @default(cuid())
+  username     String             @unique
+  email        String?            @unique
+  passwordHash String?
+  avatarUrl    String?
+  isGuest      Boolean            @default(false)
+  createdAt    DateTime           @default(now())
+
+  stats        UserStats?
+  matchesWon   MatchHistory[]     @relation("MatchWinner")
+  participants MatchParticipant[]
+}
+
+model UserStats {
+  userId              String @id
+  user                User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gamesPlayed         Int    @default(0)
+  wins                Int    @default(0)
+  top3Count           Int    @default(0)
+  totalCorrectAnswers Int    @default(0)
+  bestStreak          Int    @default(0)
+}
+
+model MatchHistory {
+  id              String             @id @default(cuid())
+  roomName        String
+  playedAt        DateTime           @default(now())
+  votedGenres     String[]
+  playerCount     Int
+  durationSeconds Int
+
+  winnerId        String?
+  winner          User?              @relation("MatchWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+
+  participants    MatchParticipant[]
+}
+
+model MatchParticipant {
+  id                String       @id @default(cuid())
+  matchId           String
+  match             MatchHistory @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rank              Int
+  remainingLives    Int
+  eliminatedAtRound Int?
+
+  @@unique([matchId, userId])
+}
