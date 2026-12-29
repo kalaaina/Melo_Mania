@@ -1,9 +1,25 @@
-# Variables d'environnement et secrets
-.env
-.env.*
-# Dépendances Node.js
+# Dependencies
 node_modules/
 
-# Logs et fichiers système
+# Env files 
+.env
+.env.local
+*.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+client/dist/
+client/build/
+
+# Logs
 *.log
+npm-debug.log*
+
+
+# Editor/OS
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
