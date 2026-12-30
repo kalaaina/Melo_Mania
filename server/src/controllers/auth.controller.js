@@ -118,3 +118,30 @@ export const guest = async (req, res) => {
     return res.status(500).json({ message: 'Erreur serveur lors de la création invité.' });
   }
 };
+
+export const getMe = async (req, res) => {
+  try {
+    // req.user is attached by your requireAuth middleware (usually req.user.userId or req.user.id)
+    const userId = req.user.userId ?? req.user.id;
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        isGuest: true,
+        createdAt: true,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.status(200).json({ user });
+  } catch (error) {
+    console.error("Error in getMe:", error);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+};
