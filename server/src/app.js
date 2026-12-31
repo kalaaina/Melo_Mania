@@ -7,6 +7,7 @@ import matchesRoutes from "./routes/matches.routes.js";
 const app = express();
 
 // Autorise les requêtes venant du frontend (obligatoire avant les routes)
+// TODO: restrict origin with process.env.CLIENT_URL before production
 app.use(cors());
 
 // Permet de lire le JSON envoyé dans req.body (obligatoire avant les routes !)
