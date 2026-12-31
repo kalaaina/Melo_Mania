@@ -8,4 +8,6 @@ export const SOCKET_EVENTS = {
 	ROOM_LEAVE: "room:leave",
 	VOTE_GENRE: "vote:genre",
 	VOTE_UPDATE: "vote:update",
+	TIME_SYNC: "time:sync",
+	TIME_SYNC_RESPONSE: "time:sync:response",
 };
