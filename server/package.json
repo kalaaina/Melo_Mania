@@ -6,7 +6,11 @@
 	"scripts": {
 		"dev": "nodemon src/index.js",
 		"start": "node src/index.js",
-		"test": "echo \"Error: no test specified\" && exit 1"
+		"test": "node --test test/*.test.js",
+		"arena": "node src/devServer.js",
+		"check:previews": "node scripts/checkPreviews.js",
+		"demo": "node scripts/demoGame.js",
+		"demo:session": "node scripts/demoSession.js"
 	},
 	"keywords": [],
 	"author": "",
@@ -25,6 +29,7 @@
 	"devDependencies": {
 		"nodemon": "^3.1.14",
 		"prisma": "^6.19.3",
-		"socket.io-client": "^4.8.4"
+		"socket.io-client": "^4.8.4",
+		"jsdom": "^31.3.0"
 	}
 }

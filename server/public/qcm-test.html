@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test du QCM – Melio_mania</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
+  h1 { font-size: 1.4rem; }
+  fieldset { border: 1px solid #aaa; border-radius: 8px; margin-bottom: 1rem; }
+  label { display: inline-block; margin: .2rem .8rem .2rem 0; }
+  button { font: inherit; padding: .6rem 1rem; border-radius: 8px; border: 1px solid #888; cursor: pointer; }
+  #choices { display: grid; gap: .6rem; margin: 1rem 0; }
+  #choices button { text-align: left; }
+  .ok { background: #c8f2c8; border-color: #2a8a2a; }
+  .ko { background: #f6c8c8; border-color: #b02a2a; }
+  #msg { min-height: 1.6rem; font-weight: 600; }
+  #score { color: #555; }
+  audio { width: 100%; }
+</style>
+</head>
+<body>
+<h1>Test du QCM</h1>
+<p id="score">Score : 0 / 0</p>
+
+<fieldset>
+  <legend>Genres</legend>
+  <div id="genres">Chargement…</div>
+</fieldset>
+
+<button id="next">Nouvelle question</button>
+<p id="msg"></p>
+<audio id="player" controls></audio>
+<div id="choices"></div>
+
+<script>
+const API = '/api/test';
+let current = null, played = 0, won = 0, answered = false;
+const $ = (id) => document.getElementById(id);
+
+async function loadGenres() {
+  const genres = await (await fetch(`${API}/genres`)).json();
+  $('genres').innerHTML = genres.map((g, i) =>
+    `<label><input type="checkbox" value="${g.id}" ${i === 0 ? 'checked' : ''}> ${g.label}</label>`).join('');
+}
+
+function selectedGenres() {
+  const ids = [...document.querySelectorAll('#genres input:checked')].map((i) => i.value);
+  return ids.length ? ids : ['pop'];
+}
+
+async function nextQuestion() {
+  $('next').disabled = true;
+  $('msg').textContent = 'Chargement… (la première fois peut prendre quelques secondes)';
+  $('choices').innerHTML = '';
+  try {
+    const res = await fetch(`${API}/question?genres=${selectedGenres().join(',')}`);
+    const q = await res.json();
+    if (!res.ok) throw new Error(q.error || res.status);
+    current = q; answered = false;
+    $('player').src = q.previewUrl;
+    $('player').play().catch(() => {}); // si le navigateur bloque la lecture automatique, cliquez sur ▶
+    $('msg').textContent = 'Écoutez, puis choisissez :';
+    $('choices').innerHTML = q.choices.map((c, i) => `<button data-i="${i}"></button>`).join('');
+    document.querySelectorAll('#choices button').forEach((b, i) => {
+      b.textContent = q.choices[i];
+      b.onclick = () => answer(i);
+    });
+  } catch (e) {
+    $('msg').textContent = 'Erreur : ' + e.message;
+  } finally {
+    $('next').disabled = false;
+  }
+}
+
+async function answer(i) {
+  if (answered) return;
+  answered = true;
+  const res = await fetch(`${API}/answer`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ questionId: current.questionId, answerIndex: i }),
+  });
+  const r = await res.json();
+  if (!res.ok) { $('msg').textContent = 'Erreur : ' + r.error; return; }
+  const buttons = document.querySelectorAll('#choices button');
+  buttons[r.correctIndex].classList.add('ok');
+  if (!r.correct) buttons[i].classList.add('ko');
+  played++; if (r.correct) won++;
+  $('msg').textContent = r.correct ? 'Bonne réponse !' : 'Raté… la bonne réponse est en vert.';
+  $('score').textContent = `Score : ${won} / ${played}`;
+}
+
+$('next').onclick = nextQuestion;
+loadGenres().then(nextQuestion);
+</script>
+</body>
+</html>
